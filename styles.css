@@ -1,0 +1,109 @@
+/* CSS Reset & Setup Dasar */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body, html {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #0d0d0d;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* Container Kamera Full Screen */
+.camera-container {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+video {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* Video memenuhi layar tanpa stretch */
+    transform: scaleX(-1); /* Efek Cermin */
+    transition: filter 0.5s cubic-bezier(0.25, 0.8, 0.25, 1); /* Efek blur smooth */
+    z-index: 1;
+}
+
+/* Class Efek Blur Premium */
+.efek-blur {
+    filter: blur(35px) brightness(0.85) contrast(1.05);
+}
+
+/* Lapisan UI Modern (Overlay) */
+.ui-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: 40px;
+    pointer-events: none; /* Klik tembus ke tombol di bawah */
+}
+
+/* Header / Status Widget (Efek Kaca / Glassmorphism) */
+#status {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 14px 28px;
+    border-radius: 30px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: #ffffff;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    transition: all 0.3s ease;
+    animation: slideDown 0.5s ease;
+}
+
+/* Bottom Bar untuk Tombol Shutter */
+.bottom-bar {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    pointer-events: auto; /* Tombol bisa diklik kembali */
+}
+
+/* Tombol Kamera Minimalis Modern */
+.capture-btn {
+    width: 72px;
+    height: 72px;
+    background: rgba(255, 255, 255, 0.9);
+    border: 6px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.3);
+    transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), background 0.2s ease;
+}
+
+.capture-btn:hover {
+    transform: scale(1.08);
+    background: #ffffff;
+}
+
+.capture-btn:active {
+    transform: scale(0.92);
+}
+
+/* Animasi Masuk */
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+}

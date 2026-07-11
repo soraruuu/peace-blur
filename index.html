@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peace Blur</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
+    <style>
+        /* Mengatur dasar tampilan layar penuh */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #0d0d0d;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        /* Memaksa elemen penampung kamera memenuhi 100% layar browser */
+        .camera-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Membuat video penuh di latar belakang */
+        #webcam {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+            transform: scaleX(-1); /* Efek Cermin */
+            transition: filter 0.4s ease;
+            z-index: 1;
+        }
+
+        /* Class Efek Blur saat Jari Terdeteksi */
+        .efek-blur {
+            filter: blur(10px) brightness(0.85);
+        }
+
+        /* Lapisan UI di atas video kamera */
+        .ui-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 40px;
+            pointer-events: none; /* Supaya area transparan tidak menghalangi klik */
+        }
+
+        /* Widget Status Teks Modern */
+        #status {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 14px 28px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #ffffff;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            pointer-events: auto;
+        }
+
+        .capture-btn:hover {
+            transform: scale(1.05);
+            background: #ffffff;
+        }
+
+        .capture-btn:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="camera-container">
+        <video id="webcam" autoplay playsinline></video>
+
+        <div class="ui-overlay">
+            <div id="status">Menginisialisasi Kamera AI...</div>
+            
+            <div class="bottom-bar">
+                <button class="capture-btn" onclick="takePhoto()"></button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const videoElement = document.getElementById('webcam');
+        const statusElement = document.getElementById('status');
+
+        // Logika Pemeriksaan Gestur 2 Jari (Peace Sign)
+        function deteksiDuaJari(landmarks) {
+            const INDEX_TIP = 8;   
+            const MIDDLE_TIP = 12; 
+            const RING_TIP = 16;   
+            const PINKY_TIP = 20;  
+
+            const INDEX_PIP = 6;
+            const MIDDLE_PIP = 10;
+            const RING_PIP = 14;
+            const PINKY_PIP = 18;
+
+            const telunjukTegak = landmarks[INDEX_TIP].y < landmarks[INDEX_PIP].y;
+            const tengahTegak = landmarks[MIDDLE_TIP].y < landmarks[MIDDLE_PIP].y;
+            const manisDitekuk = landmarks[RING_TIP].y > landmarks[RING_PIP].y;
+            const kelingkingDitekuk = landmarks[PINKY_TIP].y > landmarks[PINKY_PIP].y;
+
+            return (telunjukTegak && tengahTegak && manisDitekuk && kelingkingDitekuk);
+        }
+
+        // Memproses frame kamera secara realtime
+        function onResults(results) {
+            if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+                let deteksiGesture = false;
+
+                for (const landmarks of results.multiHandLandmarks) {
+                    if (deteksiDuaJari(landmarks)) {
+                        deteksiGesture = true;
+                        break;
+                    }
+                }
+
+                if (deteksiGesture) {
+                    videoElement.classList.add('efek-blur');
+                    statusElement.innerHTML = "blur... ✌️";
+                    statusElement.style.background = "rgba(255, 71, 87, 0.4)";
+                    statusElement.style.borderColor = "rgba(255, 71, 87, 0.6)";
+                } else {
+                    videoElement.classList.remove('efek-blur');
+                    statusElement.innerHTML = "📸 System Ready";
+                    statusElement.style.background = "rgba(255, 255, 255, 0.15)";
+                    statusElement.style.borderColor = "rgba(255, 255, 255, 0.25)";
+                }
+            } else {
+                videoElement.classList.remove('efek-blur');
+                statusElement.innerHTML = "foto kita (✌️)";
+                statusElement.style.background = "rgba(255, 255, 255, 0.15)";
+                statusElement.style.borderColor = "rgba(255, 255, 255, 0.25)";
+            }
+        }
+
+        // Konfigurasi MediaPipe Hands
+        const hands = new Hands({
+            locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+        });
+
+        hands.setOptions({
+            maxNumHands: 1,
+            modelComplexity: 1,
+            minDetectionConfidence: 0.5,
+            minTrackingConfidence: 0.5
+        });
+
+        hands.onResults(onResults);
+
+        // Menghubungkan Kamera Webcam ke Model AI
+        const camera = new Camera(videoElement, {
+            onFrame: async () => {
+                await hands.send({ image: videoElement });
+            },
+            width: 1280,
+            height: 720
+        });
+        
+        camera.start();
+
+        // Logika saat tombol lingkaran putih diklik
+        function takePhoto() {
+            statusElement.innerHTML = "⚡ CAPTURED!";
+            setTimeout(() => {
+                statusElement.innerHTML = "📸 System Ready";
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
